@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="知序是一款本地优先的智能学习笔记与知识管理系统，支持 Markdown、分类标签、搜索筛选、知识目录和导入导出。">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>知序 · 智能学习笔记</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    try {
+      const preferences = JSON.parse(localStorage.getItem("zhixu-preferences-v1") || "{}");
+      document.documentElement.dataset.theme = preferences.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (_) { document.documentElement.dataset.theme = "light"; }
+  </script>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-notes" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-3-5.6 3 1-6.2-4.5-4.4 6.3-.9Z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 17v3h16v-3"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H11a2 2 0 0 1 2 2v17a3 3 0 0 0-3-3H4ZM20 4.5A2.5 2.5 0 0 0 17.5 2H16a3 3 0 0 0-3 3v16a3 3 0 0 1 3-3h4Z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></symbol>
+    <symbol id="icon-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 0 1 0 8H7ZM7 12h7a4 4 0 0 1 0 8H7ZM7 4v16"/></symbol>
+    <symbol id="icon-italic" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M14 4l-4 16"/></symbol>
+    <symbol id="icon-quote" viewBox="0 0 24 24"><path d="M8 11H4a5 5 0 0 1 5-5v11H4v-6M19 11h-4a5 5 0 0 1 5-5v11h-5v-6"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></symbol>
+    <symbol id="icon-heading" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h9a7 7 0 0 1 7 7"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8Z"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="icon-hash" viewBox="0 0 24 24"><path d="M5 9h14M4 15h14M10 3 8 21M16 3l-2 18"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="知识导航">
+      <div class="brand-wrap">
+        <button class="brand" data-view="all" aria-label="返回全部笔记">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span><strong>知序</strong><small>ZHIXU NOTES</small></span>
+        </button>
+        <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="关闭导航"><svg class="icon"><use href="#icon-close"></use></svg></button>
+      </div>
+
+      <button class="new-note-btn" id="new-note-btn"><svg class="icon"><use href="#icon-plus"></use></svg><span>新建笔记</span><kbd>Ctrl N</kbd></button>
+
+      <nav class="primary-nav" aria-label="笔记视图">
+        <p class="nav-label">我的空间</p>
+        <button class="nav-item active" data-view="all"><svg class="icon"><use href="#icon-notes"></use></svg><span>全部笔记</span><span class="nav-count" id="all-count">0</span></button>
+        <button class="nav-item" data-view="favorites"><svg class="icon"><use href="#icon-star"></use></svg><span>我的收藏</span><span class="nav-count" id="favorite-count">0</span></button>
+        <button class="nav-item" data-view="recent"><svg class="icon"><use href="#icon-clock"></use></svg><span>最近更新</span></button>
+        <button class="nav-item" data-view="directory"><svg class="icon"><use href="#icon-folder"></use></svg><span>知识目录</span></button>
+      </nav>
+
+      <section class="category-nav">
+        <div class="nav-section-heading"><p class="nav-label">知识分类</p><button class="tiny-icon-btn" id="manage-categories-btn" aria-label="管理分类" title="管理分类"><svg class="icon"><use href="#icon-settings"></use></svg></button></div>
+        <div id="category-list" class="category-list"></div>
+      </section>
+
+      <div class="sidebar-bottom">
+        <div class="local-status"><span class="status-dot"></span><div><strong>本地存储已开启</strong><small id="storage-size">数据仅保存在此浏览器</small></div></div>
+        <button class="sidebar-help" id="show-guide-btn"><svg class="icon"><use href="#icon-book"></use></svg>快速使用指南<svg class="icon arrow"><use href="#icon-chevron-right"></use></svg></button>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobile-menu-btn" aria-label="打开导航"><svg class="icon"><use href="#icon-menu"></use></svg></button>
+        <div class="search-box">
+          <svg class="icon"><use href="#icon-search"></use></svg>
+          <input id="search-input" type="search" placeholder="搜索标题、正文或标签…" autocomplete="off" aria-label="搜索笔记">
+          <kbd>Ctrl K</kbd>
+          <button class="clear-search" id="clear-search-btn" aria-label="清空搜索" hidden><svg class="icon"><use href="#icon-close"></use></svg></button>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-ghost import-btn" id="import-btn"><svg class="icon"><use href="#icon-upload"></use></svg><span>导入</span></button>
+          <details class="export-menu" id="export-menu">
+            <summary class="button button-ghost"><svg class="icon"><use href="#icon-download"></use></svg><span>导出</span><svg class="icon small"><use href="#icon-chevron-down"></use></svg></summary>
+            <div class="dropdown-panel">
+              <button id="export-json-btn"><svg class="icon"><use href="#icon-database"></use></svg><span><strong>完整备份</strong><small>JSON 格式，可再次导入</small></span></button>
+              <button id="export-markdown-btn"><svg class="icon"><use href="#icon-notes"></use></svg><span><strong>全部 Markdown</strong><small>合并为单个 .md 文档</small></span></button>
+            </div>
+          </details>
+          <button class="icon-btn" id="theme-toggle" aria-label="切换深浅色主题" title="切换主题"><svg class="icon theme-icon"><use href="#icon-moon"></use></svg></button>
+        </div>
+      </header>
+
+      <div class="content-shell">
+        <section class="main-content" aria-live="polite">
+          <header class="welcome-header" id="welcome-header">
+            <div><p class="eyebrow" id="today-label"></p><h1>把所学，连成知识。</h1><p>记录思考的痕迹，让每一次回顾都有新的发现。</p></div>
+            <div class="header-scribble" aria-hidden="true"><span>学而不思则罔</span><svg viewBox="0 0 140 44"><path d="M4 31c29 10 77 7 128-12M111 12l21 7-12 16"/></svg></div>
+          </header>
+
+          <section class="stats-row" id="stats-row" aria-label="笔记统计">
+            <div class="stat-item"><span class="stat-icon green"><svg class="icon"><use href="#icon-notes"></use></svg></span><div><strong id="stat-notes">0</strong><small>全部笔记</small></div></div>
+            <div class="stat-item"><span class="stat-icon amber"><svg class="icon"><use href="#icon-star"></use></svg></span><div><strong id="stat-favorites">0</strong><small>重点收藏</small></div></div>
+            <div class="stat-item"><span class="stat-icon blue"><svg class="icon"><use href="#icon-hash"></use></svg></span><div><strong id="stat-tags">0</strong><small>知识标签</small></div></div>
+            <div class="stat-item"><span class="stat-icon purple"><svg class="icon"><use href="#icon-folder"></use></svg></span><div><strong id="stat-categories">0</strong><small>知识分类</small></div></div>
+          </section>
+
+          <div class="list-heading" id="list-heading">
+            <div><h2 id="view-title">全部笔记</h2><p id="view-description">所有灵感与思考，都在这里。</p></div>
+            <div class="list-controls">
+              <label class="sort-control"><span class="sr-only">排序方式</span><select id="sort-select"><option value="updated-desc">最近更新</option><option value="created-desc">最近创建</option><option value="title-asc">标题排序</option><option value="favorite-first">收藏优先</option></select><svg class="icon"><use href="#icon-chevron-down"></use></svg></label>
+              <div class="layout-toggle" aria-label="布局方式"><button class="active" data-layout="grid" aria-label="卡片布局" title="卡片布局"><svg class="icon"><use href="#icon-grid"></use></svg></button><button data-layout="list" aria-label="列表布局" title="列表布局"><svg class="icon"><use href="#icon-list"></use></svg></button></div>
+            </div>
+          </div>
+
+          <div class="active-filters" id="active-filters" hidden></div>
+          <div class="notes-grid" id="notes-container"></div>
+
+          <section class="directory-view" id="directory-view" hidden>
+            <div class="directory-intro"><p class="eyebrow">KNOWLEDGE ATLAS</p><h2>你的知识目录</h2><p>分类是骨架，标签是连接。沿着任意一条线索，重新发现笔记之间的关系。</p></div>
+            <div id="directory-content"></div>
+          </section>
+        </section>
+
+        <aside class="insight-panel" id="insight-panel" aria-label="知识速览">
+          <section class="focus-card" id="focus-card"></section>
+          <section class="mini-directory"><div class="panel-heading"><h3>知识目录</h3><button data-view="directory">查看全部</button></div><div id="mini-directory-content"></div></section>
+          <section class="tag-panel"><div class="panel-heading"><h3>常用标签</h3><span id="tag-total"></span></div><div class="tag-cloud" id="tag-cloud"></div></section>
+          <div class="local-tip"><svg class="icon"><use href="#icon-info"></use></svg><p>本地数据不会自动同步。换设备前，请先导出 JSON 备份。</p></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="editor-dialog" id="note-dialog">
+    <form id="note-form">
+      <header class="dialog-header"><div><span class="dialog-kicker">WRITE & REFLECT</span><h2 id="editor-dialog-title">新建笔记</h2></div><button type="button" class="icon-btn" data-close-dialog="note-dialog" aria-label="关闭编辑器"><svg class="icon"><use href="#icon-close"></use></svg></button></header>
+      <div class="editor-meta">
+        <input type="hidden" id="note-id">
+        <label class="title-field"><span class="sr-only">笔记标题</span><input id="note-title" type="text" placeholder="给这篇笔记一个标题…" maxlength="120" required></label>
+        <div class="meta-row">
+          <label class="meta-field"><svg class="icon"><use href="#icon-folder"></use></svg><select id="note-category" aria-label="笔记分类"></select></label>
+          <label class="meta-field tag-input-field"><svg class="icon"><use href="#icon-hash"></use></svg><input id="note-tags" type="text" placeholder="标签，用逗号分隔" aria-label="笔记标签"></label>
+          <button type="button" class="editor-favorite" id="editor-favorite" aria-pressed="false"><svg class="icon"><use href="#icon-star"></use></svg><span>收藏</span></button>
+        </div>
+      </div>
+      <div class="editor-toolbar-wrap">
+        <div class="editor-tabs" aria-label="编辑模式"><button type="button" data-editor-mode="edit"><svg class="icon"><use href="#icon-edit"></use></svg>编辑</button><button type="button" class="active" data-editor-mode="split"><svg class="icon"><use href="#icon-columns"></use></svg>分栏</button><button type="button" data-editor-mode="preview"><svg class="icon"><use href="#icon-eye"></use></svg>预览</button></div>
+        <div class="markdown-toolbar" aria-label="Markdown 工具栏">
+          <button type="button" data-markdown="heading" title="二级标题"><svg class="icon"><use href="#icon-heading"></use></svg></button>
+          <button type="button" data-markdown="bold" title="加粗"><svg class="icon"><use href="#icon-bold"></use></svg></button>
+          <button type="button" data-markdown="italic" title="斜体"><svg class="icon"><use href="#icon-italic"></use></svg></button>
+          <span></span>
+          <button type="button" data-markdown="list" title="无序列表"><svg class="icon"><use href="#icon-list"></use></svg></button>
+          <button type="button" data-markdown="quote" title="引用"><svg class="icon"><use href="#icon-quote"></use></svg></button>
+          <button type="button" data-markdown="link" title="链接"><svg class="icon"><use href="#icon-link"></use></svg></button>
+          <button type="button" data-markdown="code" title="代码块"><svg class="icon"><use href="#icon-code"></use></svg></button>
+        </div>
+      </div>
+      <div class="editor-panes mode-split" id="editor-panes">
+        <div class="write-pane"><textarea id="note-content" placeholder="# 从这里开始记录…&#10;&#10;支持 Markdown 语法，右侧可实时预览。" aria-label="Markdown 笔记内容"></textarea><span class="pane-label">MARKDOWN</span></div>
+        <article class="markdown-body preview-pane" id="editor-preview"></article>
+      </div>
+      <footer class="editor-footer"><div class="editor-status"><span id="editor-word-count">0 字 · 约 1 分钟</span><span class="save-hint"><svg class="icon"><use href="#icon-check"></use></svg><span id="draft-status">本地草稿已保存</span></span></div><div class="dialog-actions"><button type="button" class="button button-danger-ghost" id="delete-note-btn" hidden><svg class="icon"><use href="#icon-trash"></use></svg>删除</button><span class="action-spacer"></span><button type="button" class="button button-ghost" data-close-dialog="note-dialog">取消</button><button type="submit" class="button button-primary"><svg class="icon"><use href="#icon-save"></use></svg>保存笔记</button></div></footer>
+    </form>
+  </dialog>
+
+  <dialog class="reader-dialog" id="reader-dialog">
+    <header class="dialog-header reader-topbar"><button class="button button-ghost" data-close-dialog="reader-dialog"><svg class="icon"><use href="#icon-close"></use></svg>关闭阅读</button><div><button class="icon-btn" id="reader-favorite-btn" aria-label="切换收藏"><svg class="icon"><use href="#icon-star"></use></svg></button><button class="icon-btn" data-close-dialog="reader-dialog" aria-label="关闭"><svg class="icon"><use href="#icon-close"></use></svg></button></div></header>
+    <article class="reader-content"><header class="reader-note-header"><div id="reader-meta"></div><h1 id="reader-title"></h1><div class="reader-tags" id="reader-tags"></div></header><div class="reader-layout"><div class="markdown-body" id="reader-content"></div><aside class="reader-outline" id="reader-outline"></aside></div></article>
+    <footer class="reader-footer"><span id="reader-stats"></span><div><button class="button button-ghost" id="reader-export-btn"><svg class="icon"><use href="#icon-download"></use></svg>导出 Markdown</button><button class="button button-primary" id="reader-edit-btn"><svg class="icon"><use href="#icon-edit"></use></svg>编辑笔记</button></div></footer>
+  </dialog>
+
+  <dialog class="category-dialog" id="category-dialog">
+    <header class="dialog-header"><div><span class="dialog-kicker">ORGANIZE</span><h2>管理知识分类</h2></div><button class="icon-btn" data-close-dialog="category-dialog" aria-label="关闭"><svg class="icon"><use href="#icon-close"></use></svg></button></header>
+    <div class="category-dialog-body"><p class="dialog-description">分类用于搭建稳定的知识框架。删除分类后，其中笔记会移入「随想收集」。</p><div id="category-manager-list"></div><form id="category-form" class="add-category-form"><input type="color" id="new-category-color" value="#347a64" aria-label="分类颜色"><input id="new-category-name" type="text" maxlength="30" placeholder="新分类名称" required><button class="button button-primary" type="submit"><svg class="icon"><use href="#icon-plus"></use></svg>添加分类</button></form></div>
+  </dialog>
+
+  <dialog class="guide-dialog" id="guide-dialog">
+    <header class="dialog-header"><div><span class="dialog-kicker">QUICK START</span><h2>三分钟了解知序</h2></div><button class="icon-btn" data-close-dialog="guide-dialog" aria-label="关闭"><svg class="icon"><use href="#icon-close"></use></svg></button></header>
+    <div class="guide-content"><div><span>01</span><section><h3>记录与组织</h3><p>新建笔记后选择分类，并用逗号添加标签。点击星标即可收藏，支持卡片和列表两种布局。</p></section></div><div><span>02</span><section><h3>检索与连接</h3><p>搜索会同时匹配标题、正文和标签。点击任意标签可跨分类筛选，知识目录则展示完整结构。</p></section></div><div><span>03</span><section><h3>备份与迁移</h3><p>所有数据存储在浏览器本地。JSON 用于完整备份和恢复；Markdown 适合迁移到其他笔记软件。</p></section></div><div class="shortcut-list"><p><kbd>Ctrl / Cmd</kbd><kbd>N</kbd><span>新建笔记</span></p><p><kbd>Ctrl / Cmd</kbd><kbd>K</kbd><span>聚焦搜索</span></p><p><kbd>Ctrl / Cmd</kbd><kbd>S</kbd><span>保存当前编辑</span></p><p><kbd>Esc</kbd><span>关闭弹窗或侧栏</span></p></div></div>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirm-dialog"><div class="confirm-icon"><svg class="icon"><use href="#icon-info"></use></svg></div><h2 id="confirm-title">确认操作</h2><p id="confirm-message"></p><div class="dialog-actions"><button class="button button-ghost" id="confirm-cancel">取消</button><button class="button button-danger" id="confirm-ok">确认</button></div></dialog>
+
+  <input type="file" id="import-file-input" accept=".json,.md,.markdown,application/json,text/markdown" hidden>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript-message">此应用需要 JavaScript 才能运行，请在浏览器中启用 JavaScript。</div></noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
