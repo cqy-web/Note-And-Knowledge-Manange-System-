@@ -102,7 +102,7 @@ function noteCardTemplate(note) {
   const category = getCategory(note.category);
   const stats = getWordStats(note.content);
   return `<article class="note-card" style="--category-color:${category.color}" data-open-note="${escapeHTML(note.id)}" tabindex="0" role="button" aria-label="阅读：${escapeHTML(note.title)}">
-    <div class="note-card-top"><span class="note-category"><span class="category-dot" style="background:${category.color}"></span>${escapeHTML(category.name)}</span><button class="favorite-btn ${note.favorite ? "active" : ""}" data-favorite-id="${escapeHTML(note.id)}" aria-label="${note.favorite ? "取消收藏" : "收藏"}" title="${note.favorite ? "取消收藏" : "收藏"}">${icon("star")}</button></div>
+    <div class="note-card-top"><span class="note-category"><span class="category-dot" style="background:${category.color}"></span>${escapeHTML(category.name)}</span><div class="note-card-actions"><button type="button" class="favorite-btn ${note.favorite ? "active" : ""}" data-favorite-id="${escapeHTML(note.id)}" aria-label="${note.favorite ? "取消收藏" : "收藏"}" title="${note.favorite ? "取消收藏" : "收藏"}">${icon("star")}</button><button type="button" class="note-delete-btn" data-delete-note="${escapeHTML(note.id)}" aria-label="删除笔记：${escapeHTML(note.title)}" title="删除笔记">${icon("trash")}</button></div></div>
     <h3>${escapeHTML(note.title)}</h3>
     <p class="note-excerpt">${escapeHTML(getExcerpt(note.content))}</p>
     <div class="note-card-footer"><div class="note-tags">${note.tags.slice(0, 3).map((tag) => `<button class="note-tag" data-tag="${escapeHTML(tag)}">#${escapeHTML(tag)}</button>`).join("")}${note.tags.length > 3 ? `<span class="note-tag">+${note.tags.length - 3}</span>` : ""}</div><span class="note-date" title="${stats.words} 字 · 更新于 ${formatDate(note.updatedAt, true)}">${icon("clock")}${relativeDate(note.updatedAt)}</span></div>
@@ -241,13 +241,30 @@ function settleConfirm(result) {
 
 async function deleteNote(id) {
   const note = noteStore.getNote(id);
-  if (!note) return;
+  if (!note) {
+    showToast("笔记不存在或已被删除", { type: "error" });
+    return;
+  }
   const confirmed = await openConfirm("删除这篇笔记？", `“${note.title}”将从本地笔记中移除。删除后可在提示消失前撤销。`, "删除笔记");
   if (!confirmed) return;
+  const deleted = noteStore.deleteNote(id);
+  if (!deleted) {
+    showToast(noteStore.lastError || "删除失败，笔记可能已被移除，请刷新后重试。", { type: "error", duration: 7000 });
+    return;
+  }
+  clearTimeout(draftTimer);
+  const draft = getDraft();
+  if (draft?.id === id) {
+    try { localStorage.removeItem(DRAFT_KEY); }
+    catch (error) { console.warn("清理已删除笔记的草稿失败。", error); }
+  }
+  if (state.activeReaderId === id) state.activeReaderId = null;
   if ($("#note-dialog").open) $("#note-dialog").close();
   if ($("#reader-dialog").open) $("#reader-dialog").close();
-  noteStore.deleteNote(id);
-  showToast("笔记已删除", { duration: 6500, action: { label: "撤销", callback: () => { noteStore.restoreNote(note); showToast("笔记已恢复"); } } });
+  showToast("笔记已删除", { duration: 6500, action: { label: "撤销", callback: () => {
+    const restored = noteStore.restoreNote(note);
+    showToast(restored ? "笔记已恢复" : (noteStore.lastError || "笔记恢复失败，请通过备份还原。"), { type: restored ? "success" : "error" });
+  } } });
 }
 
 /* ---------- Editor ---------- */
@@ -514,6 +531,9 @@ $("#reader-favorite-btn").addEventListener("click", () => {
   renderReader(state.activeReaderId);
 });
 $("#reader-edit-btn").addEventListener("click", () => { const id = state.activeReaderId; $("#reader-dialog").close(); openEditor(id); });
+$("#reader-delete-btn").addEventListener("click", () => {
+  if (state.activeReaderId) deleteNote(state.activeReaderId);
+});
 $("#reader-export-btn").addEventListener("click", () => {
   const note = noteStore.getNote(state.activeReaderId);
   if (!note) return;
@@ -547,6 +567,12 @@ noteStore.subscribe(() => {
 document.addEventListener("click", async (event) => {
   const viewButton = event.target.closest("[data-view]");
   if (viewButton) { setView(viewButton.dataset.view); return; }
+
+  const deleteButton = event.target.closest("[data-delete-note]");
+  if (deleteButton) {
+    event.preventDefault(); event.stopPropagation();
+    await deleteNote(deleteButton.dataset.deleteNote); return;
+  }
 
   const favoriteButton = event.target.closest("[data-favorite-id]");
   if (favoriteButton) { event.preventDefault(); event.stopPropagation(); noteStore.toggleFavorite(favoriteButton.dataset.favoriteId); return; }
