@@ -140,14 +140,26 @@ export class NoteStore {
     const index = this.data.notes.findIndex((note) => note.id === id);
     if (index < 0) return null;
     const [deleted] = this.data.notes.splice(index, 1);
-    this.commit();
+    if (!this.save()) {
+      this.data.notes.splice(index, 0, deleted);
+      return null;
+    }
+    this.listeners.forEach((listener) => listener(this.data));
     return deleted;
   }
 
   restoreNote(note) {
-    if (!note || this.getNote(note.id)) return;
-    this.data.notes.unshift(normalizeNote(note));
-    this.commit();
+    if (!note) return null;
+    const existing = this.getNote(note.id);
+    if (existing) return existing;
+    const restored = normalizeNote(note);
+    this.data.notes.unshift(restored);
+    if (!this.save()) {
+      this.data.notes = this.data.notes.filter((item) => item.id !== restored.id);
+      return null;
+    }
+    this.listeners.forEach((listener) => listener(this.data));
+    return restored;
   }
 
   toggleFavorite(id) {
