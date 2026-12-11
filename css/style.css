@@ -81,6 +81,9 @@ svg { display: block; }
 .button-danger { background: var(--danger); color: #fff; }
 .button-danger-ghost { color: var(--danger); }
 .button-danger-ghost:hover { background: var(--danger-soft); }
+.github-repo-btn { border-color: color-mix(in srgb, var(--primary) 28%, var(--border)); color: var(--primary); text-decoration: none; }
+.github-repo-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.github-repo-btn .icon { width: 18px; height: 18px; }
 .icon-btn, .tiny-icon-btn { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-soft); border-radius: var(--radius-sm); transition: color .18s, background .18s; }
 .icon-btn { width: 39px; height: 39px; border: 1px solid var(--border); background: var(--surface); }
 .icon-btn:hover, .tiny-icon-btn:hover { color: var(--primary); background: var(--primary-soft); }
@@ -462,8 +465,8 @@ dialog[open] { animation: dialog-in .2s ease-out; }
 @media (max-width: 680px) {
   .topbar { padding: 0 13px; gap: 8px; }
   .topbar-actions { gap: 5px; }
-  .topbar-actions .import-btn span, .export-menu > summary span, .export-menu > summary .small { display: none; }
-  .topbar-actions .import-btn, .export-menu > summary { width: 39px; padding: 0; }
+  .topbar-actions .import-btn span, .export-menu > summary span, .export-menu > summary .small, .github-repo-btn span { display: none; }
+  .topbar-actions .import-btn, .export-menu > summary, .github-repo-btn { width: 39px; padding: 0; }
   .search-box { flex: 1; width: auto; }
   .search-box input { padding-right: 34px; font-size: 11px; }
   .search-box kbd { display: none; }
